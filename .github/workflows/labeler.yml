@@ -1,0 +1,67 @@
+name: Label PR
+
+# Applies `area:` and `driver:` labels from the changed paths (actions/labeler,
+# sync-labels removes them again when a later push no longer touches the area)
+# and exactly one `size:` label from the number of changed lines.
+#
+# pull_request_target so it also runs on PRs from forks. Safe by construction:
+# it never checks out or runs PR code, it only reads PR metadata and files
+# through the API, following the pr-title.yml pattern. The only interpolated
+# values are numeric (the PR number) — never PR titles, branch names or file
+# names.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  area-and-driver:
+    name: Area and driver labels
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Run labeler
+        uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+          configuration-path: .github/labeler.yml
+          sync-labels: true
+
+  size:
+    name: Size label
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Compute and apply size label
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          # Sum additions+deletions over the PR's files, read through the API.
+          # Lockfiles, translations and vendored code are excluded from the count.
+          CHANGED=$(gh api --paginate "repos/${GH_REPO}/pulls/${PR_NUMBER}/files" \
+            --jq '[.[] | select(.filename | test("^(pnpm-lock\\.yaml|Cargo\\.lock)$") or startswith("packages/web-ui/src/i18n/locales/") or startswith("src-tauri/vendor/") | not) | (.additions + .deletions)] | add // 0')
+
+          case "$CHANGED" in
+            [0-9]*) ;;
+            *) echo "unexpected line count: $CHANGED" >&2; exit 1 ;;
+          esac
+
+          if   [ "$CHANGED" -lt 10   ]; then SIZE="size: XS"
+          elif [ "$CHANGED" -lt 50   ]; then SIZE="size: S"
+          elif [ "$CHANGED" -lt 250  ]; then SIZE="size: M"
+          elif [ "$CHANGED" -lt 1000 ]; then SIZE="size: L"
+          else                             SIZE="size: XL"
+          fi
+
+          # Remove any other size label first, so exactly one is present.
+          gh pr view "$PR_NUMBER" --json labels --jq '.labels[].name' \
+            | grep '^size: ' \
+            | while IFS= read -r label; do
+                [ "$label" = "$SIZE" ] || gh pr edit "$PR_NUMBER" --remove-label "$label"
+              done
+
+          gh pr edit "$PR_NUMBER" --add-label "$SIZE"

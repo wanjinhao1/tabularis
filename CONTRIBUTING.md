@@ -27,6 +27,7 @@ All types of contributions are encouraged and valued. See the [Table of Contents
   - [Improving The Documentation](#improving-the-documentation)
 - [Styleguides](#styleguides)
   - [Commit Messages](#commit-messages)
+  - [Pull Request Labels](#pull-request-labels)
 - [Join The Project Team](#join-the-project-team)
 
 ## Code of Conduct
@@ -305,6 +306,16 @@ docs(contributing): add first contribution quickstart and workflow guide
 ```
 
 Pull requests are squash merged, so **the PR title becomes the commit on `main`** and must follow the same format. A check on every PR validates it; if it fails, edit the title and the check re-runs. For the npm packages under `packages/`, the title also decides the release: a `fix` produces a patch release, a `feat` a minor one, while `chore`, `docs`, `test` and similar do not release anything.
+
+### Pull Request Labels
+
+Pull requests are labeled automatically on open and on every push:
+
+- **Area** (`area: grid`, `area: editor`, `area: notebook`, ...) — the part of the codebase the PR touches, derived from the changed paths.
+- **Driver** (`driver: mysql`, `driver: postgres`, `driver: sqlite`) — the built-in driver integration suite that is relevant to the PR.
+- **Size** (`size: XS` ... `size: XL`) — the number of changed lines, excluding lockfiles, translations and vendored code. Exactly one size label is present at a time.
+
+Type labels are **not** used on pull requests: the change type and scope are already carried by the Conventional Commits title (validated by `pr-title.yml`), from which `CHANGELOG.md` is generated. The label set itself lives in [`.github/labels.yml`](.github/labels.yml) and is synced to GitHub by a workflow on push to `main` — change it through a PR, not by hand in the repository settings.
 
 ## Join The Project Team
 

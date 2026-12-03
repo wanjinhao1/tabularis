@@ -1,0 +1,118 @@
+# Area and driver label rules for actions/labeler (see
+# .github/workflows/labeler.yml). Applied with `sync-labels: true`, so a label
+# is added when a matching path changes and removed when a later push no
+# longer touches it.
+#
+# Grid, editor and AI components sit in flat or scattered folders, so those
+# areas match on file names. Driver code is not only under
+# src-tauri/src/drivers/<name>/, so drivers match file names too.
+
+"area: grid":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/web-ui/src/components/ui/DataGrid*
+          - packages/web-ui/src/components/ui/PaginationControls*
+          - packages/web-ui/src/components/ui/FilterRow*
+          - packages/web-ui/src/components/ui/FilterValuePicker*
+
+"area: editor":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/web-ui/src/components/ui/SqlEditor*
+          - packages/web-ui/src/components/ui/LazyMonaco*
+          - packages/web-ui/src/components/ui/Monaco*
+
+"area: notebook":
+  - changed-files:
+      - any-glob-to-any-file: packages/web-ui/src/components/notebook/**
+
+"area: connections":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/web-ui/src/components/connections/**
+          - packages/web-ui/src/components/connections/ssh/**
+          - packages/web-ui/src/components/connections/credentialProfiles/**
+
+"area: explain":
+  - changed-files:
+      - any-glob-to-any-file:
+          - packages/web-ui/src/components/explain/**
+          - packages/explain/**
+
+"area: ai":
+  - changed-files:
+      - any-glob-to-any-file:
+          - src-tauri/src/ai*
+          - src-tauri/src/**/ai*.rs
+          - packages/web-ui/src/**/*Ai*
+          - packages/web-ui/src/**/*ai*
+
+"area: plugins":
+  - changed-files:
+      - any-glob-to-any-file:
+          - plugins/**
+          - packages/plugin-api/**
+          - packages/plugin-guest/**
+          - packages/create-plugin/**
+          - src-tauri/src/plugins/**
+
+"area: web":
+  - changed-files:
+      - any-glob-to-any-file: src-tauri/src/transport/web/**
+
+"area: desktop":
+  - changed-files:
+      - any-glob-to-any-file: src-tauri/src/transport/desktop/**
+
+"area: i18n":
+  - changed-files:
+      - any-glob-to-any-file: packages/web-ui/src/i18n/locales/**
+
+"area: docs":
+  - changed-files:
+      - any-glob-to-any-file: docs/**
+
+"area: ci":
+  - changed-files:
+      - any-glob-to-any-file: .github/**
+
+"area: packaging":
+  - changed-files:
+      - any-glob-to-any-file:
+          - aur/**
+          - snap/**
+          - docker/**
+
+"driver: sqlite":
+  - changed-files:
+      - any-glob-to-any-file:
+          - src-tauri/src/drivers/sqlite/**
+          - src-tauri/src/sqlite_database.rs
+          - src-tauri/src/transport/desktop/sqlite_database.rs
+          - src-tauri/src/application/table_row_transfers/sqlite.rs
+          - packages/explain/src/parsers/sqlite.ts
+          - packages/web-ui/src/hooks/useCreateSqliteDatabase.ts
+          - src-tauri/vendor/sqlx-sqlite/**
+          - src-tauri/**/*sqlite*
+          - src-tauri/**/*Sqlite*
+
+"driver: mysql":
+  - changed-files:
+      - any-glob-to-any-file:
+          - src-tauri/src/drivers/mysql/**
+          - packages/explain/src/parsers/mysql.ts
+          - src-tauri/src/connection_import/mysql_workbench.rs
+          - src-tauri/tests/mysql_*.rs
+          - demo/init/mysql/**
+          - src-tauri/**/*mysql*
+          - src-tauri/**/*Mysql*
+
+"driver: postgres":
+  - changed-files:
+      - any-glob-to-any-file:
+          - src-tauri/src/drivers/postgres/**
+          - packages/explain/src/parsers/postgres.ts
+          - src-tauri/src/application/table_row_transfers/postgres.rs
+          - demo/init/postgres/**
+          - src-tauri/**/*postgres*
+          - src-tauri/**/*Postgres*
