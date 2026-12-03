@@ -1,0 +1,11 @@
+name: PRT test
+on:
+  pull_request_target:
+    types: [synchronize]
+permissions:
+  pull-requests: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hi
